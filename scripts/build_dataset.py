@@ -1,7 +1,8 @@
 """Build JobKavach train and held-out test sets.
 
 Usage (from the JobKavach folder):
-    python scripts/build_dataset.py
+    python scripts/build_dataset.py          # v1 targets -> data/processed/
+    python scripts/build_dataset.py --v2     # message-specific flags/advice -> data/processed_v2/
 
 Inputs
     data/raw/fake_job_postings.csv   EMSCAD (CC0), real postings labelled fraudulent 0/1
@@ -26,11 +27,14 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jobkavach_common import RED_FLAGS, build_completion, build_prompt  # noqa: E402
 from synthetic_india import ADVICE, generate  # noqa: E402
+from specifics import advice_v2, flags_v2  # noqa: E402
+
+TARGETS = "v2" if "--v2" in sys.argv else "v1"
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "fake_job_postings.csv"
 CURATED = ROOT / "data" / "curated_test.jsonl"
-OUT = ROOT / "data" / "processed"
+OUT = ROOT / "data" / ("processed_v2" if "--v2" in sys.argv else "processed")
 SEED = 42
 
 # ------------------------------------------------------------------ EMSCAD
@@ -111,6 +115,9 @@ def emscad_rows(df: pd.DataFrame, r: random.Random) -> list[dict]:
                 "advice": r.choice(ADVICE["fraudulent_posting"]),
                 "emscad_job_id": int(row.job_id),
             })
+            if TARGETS == "v2":
+                out[-1]["red_flags"] = flags_v2(keys, msg)
+                out[-1]["advice"] = advice_v2("scam", "fraudulent_posting", keys, msg)
         else:
             out.append({
                 "source": "emscad", "archetype": "emscad_legit", "channel": "Job portal posting",
@@ -118,6 +125,8 @@ def emscad_rows(df: pd.DataFrame, r: random.Random) -> list[dict]:
                 "risk_score": r.randint(3, 18), "advice": r.choice(ADVICE["legit"]),
                 "emscad_job_id": int(row.job_id),
             })
+            if TARGETS == "v2":
+                out[-1]["advice"] = advice_v2("legit", "none", [], msg)
     return out
 
 
@@ -145,8 +154,8 @@ def main() -> None:
     test_rows = emscad_rows(pd.concat([test_fraud, test_legit]), r)
 
     # ---- synthetic India (test uses templates never seen in training)
-    train_rows += generate("train", {"scam": 170, "suspicious": 110, "legit": 140}, seed=SEED)
-    test_rows += generate("test", {"scam": 12, "suspicious": 10, "legit": 8}, seed=SEED + 1)
+    train_rows += generate("train", {"scam": 170, "suspicious": 110, "legit": 140}, seed=SEED, targets=TARGETS)
+    test_rows += generate("test", {"scam": 12, "suspicious": 10, "legit": 8}, seed=SEED + 1, targets=TARGETS)
 
     # ---- curated hand-checked test set
     if CURATED.exists():

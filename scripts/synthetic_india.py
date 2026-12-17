@@ -15,6 +15,7 @@ import random
 import string
 
 from jobkavach_common import RED_FLAGS
+from specifics import advice_v2, flags_v2
 
 # ---------------------------------------------------------------- slot pools
 FIRST_NAMES = [
@@ -608,7 +609,7 @@ def risk_for(verdict: str, n_flags: int, r: random.Random) -> int:
     return r.randint(3, 18)
 
 
-def generate(split: str, per_archetype: dict[str, int], seed: int) -> list[dict]:
+def generate(split: str, per_archetype: dict[str, int], seed: int, targets: str = "v1") -> list[dict]:
     """Generate rows. split='train' uses all templates but the last; 'test' uses only the last."""
     r = random.Random(seed)
     rows, seen = [], set()
@@ -627,7 +628,7 @@ def generate(split: str, per_archetype: dict[str, int], seed: int) -> list[dict]
             seen.add(msg)
             verdict, stype = arch["verdict"], arch["scam_type"]
             adv_key = stype if verdict == "scam" else verdict
-            rows.append({
+            row = {
                 "source": "synthetic_india",
                 "archetype": key,
                 "channel": r.choice(channels),
@@ -636,7 +637,11 @@ def generate(split: str, per_archetype: dict[str, int], seed: int) -> list[dict]
                 "scam_type": stype,
                 "red_flags": [RED_FLAGS[f] for f in flags],
                 "risk_score": risk_for(verdict, len(flags), r),
-                "advice": r.choice(ADVICE[adv_key]),
-            })
+                "advice": r.choice(ADVICE[adv_key]),  # always drawn so v1/v2 share one RNG stream
+            }
+            if targets == "v2":
+                row["red_flags"] = flags_v2(flags, msg, s)
+                row["advice"] = advice_v2(verdict, stype, flags, msg, s)
+            rows.append(row)
             made += 1
     return rows
