@@ -47,7 +47,8 @@ def run_ollama(rows, model, host, out_f, done):
             "model": model, "stream": False,
             "messages": [{"role": "user", "content": r["prompt"]}],
             "think": False,
-            "options": {"temperature": 0, "num_predict": 400},
+            # 4k context is plenty (prompts are < 1k tokens) and keeps the model fully on an 8 GB GPU
+            "options": {"temperature": 0, "num_predict": 400, "num_ctx": 4096},
         }, timeout=300)
         text = resp.json()["message"]["content"]
         out_f.write(json.dumps({"id": r["id"], "output": text}, ensure_ascii=False) + "\n")

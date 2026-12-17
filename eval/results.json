@@ -1,14 +1,30 @@
 {
   "base_llama32_3b_ollama": {
-    "n": 69,
-    "json_valid_%": 98.6,
-    "verdict_acc_%": 52.2,
-    "macro_f1_%": 34.9,
-    "scam_caught_%": 40.0,
-    "legit_false_alarm_%": 10.5,
-    "scam_type_acc_%": 0.0,
+    "n": 448,
+    "json_valid_%": 99.3,
+    "verdict_acc_%": 76.3,
+    "macro_f1_%": 54.3,
+    "scam_caught_%": 83.7,
+    "legit_false_alarm_%": 9.0,
+    "scam_type_acc_%": 24.5,
     "verdict_acc_by_source_%": {
-      "emscad": 52.2
+      "curated": 84.4,
+      "emscad": 69.3,
+      "synthetic_india": 79.3
+    }
+  },
+  "base_qwen35_4b_ollama": {
+    "n": 448,
+    "json_valid_%": 100.0,
+    "verdict_acc_%": 68.1,
+    "macro_f1_%": 62.4,
+    "scam_caught_%": 90.8,
+    "legit_false_alarm_%": 0.5,
+    "scam_type_acc_%": 38.6,
+    "verdict_acc_by_source_%": {
+      "curated": 75.0,
+      "emscad": 50.7,
+      "synthetic_india": 77.1
     }
   }
 }
