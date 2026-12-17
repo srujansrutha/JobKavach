@@ -8,7 +8,8 @@ Steps (run from the JobKavach folder):
     python scripts/train_adaption.py estimate --domain 12000 --general 5000   # credit estimate for augmentation
     python scripts/train_adaption.py launch --model <id> --domain 12000 --general 5000
     python scripts/train_adaption.py status                 # poll: status, win rate
-    python scripts/train_adaption.py download               # best checkpoint -> release/best-checkpoint.tgz
+    python scripts/train_adaption.py download               # best checkpoint -> release/best-checkpoint-<run>.tgz
+    Add --data processed_v2 before the command to work on the v2 dataset (own state file).
 
 IDs are saved in data/processed/adaption_state.json so every step can be re-run.
 """
@@ -28,9 +29,17 @@ load_dotenv(ROOT / ".env")
 
 from adaption import Adaption  # noqa: E402
 
-STATE = ROOT / "data" / "processed" / "adaption_state.json"
-TRAIN = ROOT / "data" / "processed" / "train.csv"
-UPLOAD = ROOT / "data" / "processed" / "train_upload.csv"
+# --data processed_v2 switches every path (and the state file) to the v2 dataset
+DATA_DIR = ROOT / "data" / "processed"
+STATE = DATA_DIR / "adaption_state.json"
+TRAIN = DATA_DIR / "train.csv"
+UPLOAD = DATA_DIR / "train_upload.csv"
+
+
+def set_data_dir(name: str) -> None:
+    global DATA_DIR, STATE, TRAIN, UPLOAD
+    DATA_DIR = ROOT / "data" / name
+    STATE, TRAIN, UPLOAD = DATA_DIR / "adaption_state.json", DATA_DIR / "train.csv", DATA_DIR / "train_upload.csv"
 
 
 def load_state() -> dict:
@@ -60,7 +69,7 @@ def cmd_upload(c: Adaption, a) -> None:
     print(f"Uploading {len(df)} rows from {UPLOAD.name} ...")
     resp = c.datasets.upload_file(
         UPLOAD,
-        name=a.name,
+        name=a.name or ("jobkavach-india-job-scams-" + ("v2" if "v2" in DATA_DIR.name else "v1")),
         processing_mode="raw",
         column_mapping={"prompt": "prompt", "completion": "completion"},
     )
@@ -129,7 +138,7 @@ def cmd_download(c: Adaption, a) -> None:
     run = c.autoscientist.get(run_id)
     if not getattr(run, "download_available", False):
         sys.exit("Download not available yet: " + str(getattr(run, "status", "?")))
-    out = ROOT / "release" / "best-checkpoint.tgz"
+    out = ROOT / "release" / f"best-checkpoint-{run_id[:8]}.tgz"
     out.parent.mkdir(exist_ok=True)
     with c.autoscientist.with_streaming_response.download(run_id) as resp:
         resp.stream_to_file(out)
@@ -138,9 +147,10 @@ def cmd_download(c: Adaption, a) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
+    p.add_argument("--data", default="processed", help="data folder: processed (v1) or processed_v2")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("models")
-    u = sub.add_parser("upload"); u.add_argument("--name", default="jobkavach-india-job-scams-v1")
+    u = sub.add_parser("upload"); u.add_argument("--name", default=None)
     for name in ["estimate", "launch"]:
         x = sub.add_parser(name)
         x.add_argument("--model", default=None, help="model id from `models`; omit to let AutoScientist choose")
@@ -151,6 +161,7 @@ def main() -> None:
     st = sub.add_parser("status"); st.add_argument("--full", action="store_true")
     sub.add_parser("download")
     a = p.parse_args()
+    set_data_dir(a.data)
 
     c = Adaption()  # reads ADAPTION_API_KEY
     {"models": cmd_models, "upload": cmd_upload, "estimate": cmd_estimate, "launch": cmd_launch,
