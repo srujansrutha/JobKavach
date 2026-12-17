@@ -28,7 +28,13 @@ It returns a JSON object with a **verdict** (`scam` / `suspicious` / `legit`), a
 
 RESULTS_TABLE
 
-Adaption AutoScientist win rate vs the base model: **WIN_RATE**.
+Both models: same prompt, greedy decoding, thinking off, fp16 on a Kaggle T4. "Genuine jobs flagged" counts real jobs that got any warning (`scam` or `suspicious`).
+
+Adaption AutoScientist win rate vs the base model: **WIN_RATE**. This is an LLM-judged pairwise score on held-out rows of the training data. JobKavach's answers are short and structured by design, and the judge often prefers the base model's longer explanations, so the held-out benchmark above is the main result.
+
+## Training
+
+Adaption **AutoScientist**, SFT with LoRA (r=64, alpha=128, all attention and MLP projections, 3 epochs, cosine LR) on Qwen3.5-4B. Adaptive Data added 12,000 domain and 5,000 general augmentation rows. AutoScientist ran 3 iterations and released the best checkpoint.
 The test set mixes real EMSCAD postings, synthetic India messages from **templates never used in training**, and 32 hand-written messages. Reproduce with the [benchmark notebook](https://www.kaggle.com/code/jsrujanvishwakarma/jobkavach-eval).
 
 ## How to use

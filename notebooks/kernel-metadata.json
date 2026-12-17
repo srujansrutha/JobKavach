@@ -4,12 +4,11 @@
   "code_file": "jobkavach_eval.ipynb",
   "language": "python",
   "kernel_type": "notebook",
-  "is_private": true,
+  "is_private": false,
   "enable_gpu": true,
   "enable_internet": true,
   "dataset_sources": [
-    "jsrujanvishwakarma/jobkavach-india-job-scams",
-    "jsrujanvishwakarma/jobkavach-adapter-run1"
+    "jsrujanvishwakarma/jobkavach-india-job-scams"
   ],
   "competition_sources": [],
   "kernel_sources": [],

@@ -1,0 +1,10 @@
+,Qwen3.5 4B (base),JobKavach 4B (jobkavach-adapter-run1)
+json_valid_%,100.0,100.0
+verdict_acc_%,66.5,89.3
+macro_f1_%,60.3,87.1
+scam_caught_%,90.2,92.9
+legit_false_alarm_%,1.9,4.3
+scam_type_acc_%,40.8,72.8
+acc_curated_%,81.2,78.1
+acc_emscad_%,51.3,87.3
+acc_synthetic_india_%,73.3,91.7

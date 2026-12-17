@@ -52,6 +52,8 @@ def score(test: dict, preds: dict) -> dict:
         "scam_caught_%": rate(sum(pred[k] in ("scam", "suspicious") for k in scam_idx), len(scam_idx)),
         # real jobs wrongly called a scam
         "legit_false_alarm_%": rate(sum(pred[k] == "scam" for k in legit_idx), len(legit_idx)),
+        # genuine jobs that got any warning (scam or suspicious): what a user would experience as a false alarm
+        "legit_flagged_%": rate(sum(pred[k] in ("scam", "suspicious") for k in legit_idx), len(legit_idx)),
         "scam_type_acc_%": rate(sum((objs[k] or {}).get("scam_type") == test[ids[k]]["scam_type"] for k in scam_idx),
                                 len(scam_idx)),
     }
@@ -78,7 +80,7 @@ def main() -> None:
 
     (ROOT / "eval" / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     cols = ["n", "json_valid_%", "verdict_acc_%", "macro_f1_%", "scam_caught_%", "legit_false_alarm_%",
-            "scam_type_acc_%"]
+            "legit_flagged_%", "scam_type_acc_%"]
     lines = ["| model | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
     for n, r in results.items():
         lines.append(f"| {n} | " + " | ".join(str(r[c]) for c in cols) + " |")
