@@ -1,0 +1,14 @@
+{
+  "base_llama32_3b_ollama": {
+    "n": 69,
+    "json_valid_%": 98.6,
+    "verdict_acc_%": 52.2,
+    "macro_f1_%": 34.9,
+    "scam_caught_%": 40.0,
+    "legit_false_alarm_%": 10.5,
+    "scam_type_acc_%": 0.0,
+    "verdict_acc_by_source_%": {
+      "emscad": 52.2
+    }
+  }
+}

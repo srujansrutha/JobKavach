@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.pyc
+data/raw/
+data/processed/train_upload.csv
+data/processed/adaption_state.json
+release/*.tgz
+release/checkpoint/
+release/hf_dataset/*.csv
+release/hf_dataset/*.jsonl
+release/hf_dataset/stats.json
+release/kaggle_dataset/*.csv
+release/kaggle_dataset/*.jsonl
+release/kaggle_dataset/stats.json
+eval/*.log
+eval/*.err

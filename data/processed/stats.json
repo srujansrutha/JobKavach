@@ -1,0 +1,39 @@
+{
+  "train_rows": 6420,
+  "test_rows": 448,
+  "train_by_source": {
+    "synthetic_india": 3930,
+    "emscad": 2490
+  },
+  "train_by_verdict": {
+    "scam": 2490,
+    "legit": 3380,
+    "suspicious": 550
+  },
+  "train_by_scam_type": {
+    "data_entry_wfh": 280,
+    "none": 3490,
+    "money_mule": 280,
+    "fraudulent_posting": 790,
+    "govt_job_scam": 170,
+    "fake_offer_letter": 280,
+    "upfront_fee": 170,
+    "task_scam": 170,
+    "fake_placement_agency": 170,
+    "identity_theft": 280,
+    "mlm_recruitment": 170,
+    "overseas_job": 170
+  },
+  "test_by_source": {
+    "emscad": 150,
+    "synthetic_india": 266,
+    "curated": 32
+  },
+  "test_by_verdict": {
+    "scam": 184,
+    "legit": 210,
+    "suspicious": 54
+  },
+  "prompt_chars_p95": 2544,
+  "completion_chars_p95": 511
+}
