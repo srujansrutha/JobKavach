@@ -28,5 +28,35 @@
       "emscad": 87.3,
       "synthetic_india": 91.7
     }
+  },
+  "kaggle_v2_base": {
+    "n": 448,
+    "json_valid_%": 100.0,
+    "verdict_acc_%": 66.5,
+    "macro_f1_%": 60.3,
+    "scam_caught_%": 90.2,
+    "legit_false_alarm_%": 1.9,
+    "legit_flagged_%": 39.5,
+    "scam_type_acc_%": 40.8,
+    "verdict_acc_by_source_%": {
+      "curated": 81.2,
+      "emscad": 51.3,
+      "synthetic_india": 73.3
+    }
+  },
+  "kaggle_v2_jobkavach_hf": {
+    "n": 448,
+    "json_valid_%": 100.0,
+    "verdict_acc_%": 89.3,
+    "macro_f1_%": 87.1,
+    "scam_caught_%": 92.9,
+    "legit_false_alarm_%": 4.3,
+    "legit_flagged_%": 7.1,
+    "scam_type_acc_%": 72.8,
+    "verdict_acc_by_source_%": {
+      "curated": 78.1,
+      "emscad": 87.3,
+      "synthetic_india": 91.7
+    }
   }
 }
